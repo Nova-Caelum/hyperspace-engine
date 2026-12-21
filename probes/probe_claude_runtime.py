@@ -82,16 +82,18 @@ def _trust_folder(config_dir: Path, project: Path) -> None:
     `projects["<path>"].hasTrustDialogAccepted = true` in `.claude.json`
     (https://code.claude.com/docs/en/errors, "Workspace has not been trusted").
     Without it, `claude mcp list` does not start a plugin's stdio server in the folder
-    ("Not checked (folder not trusted)"). Both spellings of the path are marked, since a
-    temporary folder can sit behind a symlink (macOS `/var` is `/private/var`)."""
+    ("Not checked (folder not trusted)"). Every spelling of the path is marked: the
+    temporary folder can sit behind a symlink (macOS `/var` is `/private/var`), and
+    Windows has backslash and forward-slash forms."""
     config = config_dir / ".claude.json"
     try:
         data = json.loads(config.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         data = {}
     projects = data.setdefault("projects", {})
-    for key in {str(project), str(project.resolve())}:
-        projects.setdefault(key, {})["hasTrustDialogAccepted"] = True
+    for path in (project, project.resolve()):
+        for key in (str(path), path.as_posix()):
+            projects.setdefault(key, {})["hasTrustDialogAccepted"] = True
     config.write_text(json.dumps(data), encoding="utf-8")
 
 
