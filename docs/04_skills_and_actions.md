@@ -19,7 +19,7 @@ Seven. Five are stations, one is the way in, and one prepares the project.
 | Skill | Fires when | Owns |
 |---|---|---|
 | `acing-hyperspace` | **Every session start** — cold, resumed, cleared, compacted | Routing. Reads the run's state and sends the agent to the station it belongs in. Not a station itself. |
-| `gear2-understand` | A goal arrives unframed | Defining and freezing what "done" means |
+| `gear2-understand` | A goal arrives unframed | Defining and freezing what "done" means, after an optional gap grill that asks you up to a cap you choose and records it in `grill.report.json` |
 | `gear3-decide` | Tests frozen, design open | Choosing the design; mapping every test to a component |
 | `gear4-draft` | Decision frozen, nothing filed | The PRD and plan; filing the work as trackable rows |
 | `gear5-build` | Rows filed, software owed | Building it; reconciling every filed row |

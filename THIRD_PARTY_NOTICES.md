@@ -34,3 +34,41 @@ Each vendored Python file carries a two-line provenance header naming its source
 - **Judges:** the pydantic-ai judge calls are not vendored. `hyperspace/judge/base.py` defines the `Judge` protocol (`judge_criteria`, `judge_evidence`, each returning the judgment and a usage dict) and `JudgeUnavailable`; judge errors get one retry, then `uncertain`.
 - **The `none` ruling (the one intended behavioural divergence):** when `Deps.judge_name == "none"`, `CriteriaQuality` and `EvidenceJudge` record `skipped` ("no judge configured") without calling the judge, decided before any judge call. `compose()` is unchanged — it already passes `skipped` through — so the row closes `done` iff Landing discharged every criterion, and `unverifiable` if Landing left any criterion `uncertain`. Keyless closure of deterministic criteria. Under any other judge the semantic steps run exactly as canonical.
 - **Text neutralised:** personal names and vault paths in docstrings/comments replaced with product terms (`claim.py`, `compose.py`, `landing.py`, one comment in `delta.py`); `results.py` drops `AttemptResult` and `RouteDecision` (the attempter/adjudication graph is deferred).
+
+## mattpocock/skills `grilling` — the gap-grill step
+
+`skills/gear2-understand/demi/demi-understand-gap-grill.md` adapts the method of the `grilling` skill
+(`skills/productivity/grilling/SKILL.md`) from [mattpocock/skills](https://github.com/mattpocock/skills),
+MIT, commit `1fffdf0c54d934d4cde43044cdf7477ec5284dfd`, copyright (c) 2026 Matt Pocock.
+
+- **Kept:** a recommended answer on every question; facts are found by the agent and never asked; a decision tree, so a dependent question waits for the answer it depends on.
+- **Replaced:** "ask until the frontier is empty" is a question cap the user chooses and a ranking; the batched round is one card per question.
+- **Added:** gain vs loss on every option, "I don't care" and "Explain deeper" options, a scan of the project's records, and the `grill.report.json` record.
+
+```
+MIT License
+
+Copyright (c) 2026 Matt Pocock
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Nova Caelum grill_report.py — the gap-grill report validator
+
+`bin/grill_report.py` is vendored from the Nova Caelum agent system's `grill_report.py` (the `validate` command only), 2026-12-21, with a two-line provenance header. Adaptations: `fill` and `scan` are not ported (the product has no transcript reader, so `verbatim_source` is always `agent_transcribed`); evidence paths resolve against the project root; vault terms and personal names are replaced with product terms. Drift from the source copy is accepted, as with the verifier.

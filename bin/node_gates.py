@@ -668,6 +668,48 @@ def _all_manual(payload: dict[str, Any]) -> bool:
     return True
 
 
+_NODE_DIR_RE = re.compile(r"^\d{2}_")
+
+
+def _run_dir_for(evidence: Path) -> Path | None:
+    """The run folder a node artifact belongs to, or None: the artifact sits in a
+    numbered node folder (`01_understand/`) whose parent holds `loop.state.json`.
+    A bare path (a scratch file, a legacy folder) is not a run, so no run-folder
+    check applies to it."""
+    parent = Path(evidence).resolve().parent
+    if _NODE_DIR_RE.match(parent.name) and (parent.parent / "loop.state.json").is_file():
+        return parent.parent
+    return None
+
+
+def _grill_report_refusals(run_dir: Path) -> list[str]:
+    """The gap-grill step's gate: `<run>/01_understand/grill.report.json` must exist
+    and pass `bin/grill_report.py`. The step is optional for the user (Skip is one
+    choice; `no_gaps` asks nothing) but never silent for the agent: every run
+    records an outcome. `grill_report` is imported lazily (pydantic)."""
+    report = run_dir / "01_understand" / "grill.report.json"
+    command = f'.hyperspace/env/bin/python "{Path(__file__).resolve().parent / "grill_report.py"}" validate {report}'
+    if not report.is_file():
+        return [
+            f"gap-grill report missing: {report}. Run the gap-grill step (gear2-understand step 5b, "
+            f"demi-understand-gap-grill) and write the report, outcome no_user when nobody can answer; "
+            f"then check it with `{command}`."
+        ]
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        import grill_report  # noqa: PLC0415 — lazy by design; sibling module
+        faults = grill_report.validate_report(report)
+    except ImportError:
+        return [_PYDANTIC_MISSING]
+    except Exception as exc:  # a GateResult cannot express exit 2; refuse with the cause
+        return [f"gap-grill report could not be checked: {exc}. Fix: `{command}` and read its error."]
+    return [f"gap-grill report invalid: {fault}" for fault in faults] + (
+        [f"Fix the report, then re-run `{command}`."] if faults else []
+    )
+
+
 def check_understanding(tests: Path) -> GateResult:
     """The Understand node's exit check (T4.3; ExitGateDecision N1 row).
 
@@ -680,8 +722,15 @@ def check_understanding(tests: Path) -> GateResult:
     refused with its text; zero
     non-`manual` criteria → refused naming C10; zero `WHOLE-PATH:` criteria →
     refused; otherwise ok with one count line. There is NO hold path at N1.
+    For a run folder the gap-grill report (`01_understand/grill.report.json`)
+    must exist and validate first (`_grill_report_refusals`).
     """
     tests = Path(tests)
+    run_dir = _run_dir_for(tests)
+    if run_dir is not None:
+        grill = _grill_report_refusals(run_dir)
+        if grill:
+            return GateResult(ok=False, hold=False, messages=grill)
     raw = _load_json_object(tests)
     if raw is None:
         return GateResult(ok=False, hold=False, messages=[f"tests file unreadable/not JSON: {tests}"])

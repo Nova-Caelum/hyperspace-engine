@@ -40,16 +40,17 @@ Does NOT fire for:
 3. **Problem depth** → `demi/demi-understand-problem-depth.md`, inline or dispatched. Emits `Problem.md`: the verbatim ask, the path and why, the real problem and for whom, `## Constraints` (every stated requirement, HARD from inception), `## Assumptions Register` — every assumption the goal rests on, rated for confidence and load, the low-confidence load-bearing ones verified by docs or a minimal test — and what is out of scope. Bounded: one screen.
 4. **Test writing** → `demi/demi-understand-test-writing.md`. Emits `tests.json` in the `CandidateWorkItem` envelope: every criterion typed and dischargeable today; at least one with `verification.kind` other than `manual`; at least one whose `statement` begins `WHOLE-PATH:`. What the schema refuses to express goes into `uncertainty_notes` and a `Problem.md` line — never into a softened criterion.
 5. **File the folder.** Read `references/run-folder-schema.md`. Move everything this node wrote to its place — nothing loose at the run root beyond the schema's own list. `.hyperspace/env/bin/python "${CLAUDE_PLUGIN_ROOT}/bin/drive_map.py" write <run-dir>`, then give each new line under **Full map** its few words after the dash. `set-node` and `gate-pass` rewrite the map themselves — entry and exit of every node — so it is never stale at a gate; what they cannot do is file your loose files or describe them.
+5b. **Gap grill (optional for the user, never silent for you).** Read `demi/demi-understand-gap-grill.md`. Scan the run and the project's records, close every gap you can alone, then ask the user up to the cap they pick (or Skip) with one `AskUserQuestion` card per question, land each answer in `Problem.md` or `tests.json`, and write `<run-dir>/01_understand/grill.report.json`; check it with `.hyperspace/env/bin/python "${CLAUDE_PLUGIN_ROOT}/bin/grill_report.py" validate <report>`. Nobody to ask (`claude -p`, a scheduled or relayed run) is outcome `no_user`, defaults applied. The gate refuses a run with no valid report. A spike never runs it.
 6. **Validate before the gate.** `.hyperspace/env/bin/python "${CLAUDE_PLUGIN_ROOT}/bin/validate_candidate.py" <run-dir>/01_understand/tests.json` — fix what it names; then the gate below. Exit 0 freezes both files. `set-node … --node deciding` is `gear3-decide`'s first line, not yours.
 
 ## Exit gate
-This node exits ONLY through `.hyperspace/env/bin/python "${CLAUDE_PLUGIN_ROOT}/bin/loop_state.py" gate-pass <state> --node understanding --by <you> --artifact <run-dir>/01_understand/Problem.md <run-dir>/01_understand/tests.json --tests <run-dir>/01_understand/tests.json`.
+This node exits ONLY through `.hyperspace/env/bin/python "${CLAUDE_PLUGIN_ROOT}/bin/loop_state.py" gate-pass <state> --node understanding --by <you> --artifact <run-dir>/01_understand/Problem.md <run-dir>/01_understand/tests.json <run-dir>/01_understand/grill.report.json --tests <run-dir>/01_understand/tests.json`.
 Exit 0 = passed and frozen. 1 = refused (fix the named item, re-run). 2 = evidence unreadable. 3 = HOLD (Build: awaiting the user's attestation) — not reachable at N1.
 The node's registered check refuses an EMPTY `--artifact` list — a gate that freezes nothing passed nothing (D6a).
 evidence before closure: by construction — the gate computes the evidence; the validator run IS the fresh evidence, so no separate evidence step runs.
 row closure: not applicable — no rows exist for this artifact; rows are created at N3 (a row closes only through the `hyperspace` server's `complete_workitem`).
 
-What `check_understanding` computes (`bin/node_gates.py`): the tests file parses; it validates as a `CandidateWorkItem` against the contract vendored in the plugin (`hyperspace/contracts/candidate.py`); ≥1 criterion is machine-checkable (C10); ≥1 criterion's statement begins `WHOLE-PATH:` (C10/C12 — the criterion that would have caught the proposal gate). `--node understanding` without `--tests` is exit 2. A spike never opened a run and has nothing to gate; its exit is the recommendation in chat.
+What `check_understanding` computes (`bin/node_gates.py`): the tests file parses; it validates as a `CandidateWorkItem` against the contract vendored in the plugin (`hyperspace/contracts/candidate.py`); ≥1 criterion is machine-checkable (C10); ≥1 criterion's statement begins `WHOLE-PATH:` (C10/C12 — the criterion that would have caught the proposal gate). For a run folder, `01_understand/grill.report.json` exists and passes `grill_report.py validate`. `--node understanding` without `--tests` is exit 2. A spike never opened a run and has nothing to gate; its exit is the recommendation in chat.
 
 `${CLAUDE_PLUGIN_ROOT}` is the installed plugin's root, which Claude Code substitutes into this skill's text; every command in this skill runs with `.hyperspace/env/bin/python`, the project's isolated environment — the same spelling on macOS, Linux and Windows, run from the project root. A `Problem.md` or `tests.json` edit after exit 0 is a double-back: the state layer detects it by hash.
 
@@ -87,6 +88,7 @@ Before claiming the node:
 - Did `gate-pass --node understanding` exit 0 — not my reading of the file, the gate's?
 - Is every stated requirement in `## Constraints` verbatim, with an assumptions-register row against it?
 - Could every criterion fail today, and can I name the change that would make each true?
+- Did `grill_report.py validate` exit 0 — and does each answer sit at its `landed_in`?
 - Did the schema refuse anything — and is it in `uncertainty_notes` rather than smoothed over?
 
 ## Quick Reference
