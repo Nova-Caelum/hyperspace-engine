@@ -77,6 +77,26 @@ def _claude(claude: str, args: list[str], *, cwd: Path, env: dict) -> dict:
         return {"args": args, "exit_code": None, "error": f"{type(exc).__name__}: {exc}"}
 
 
+def _trust_folder(config_dir: Path, project: Path) -> None:
+    """Mark `project` trusted the way Claude Code documents for a run with no dialog:
+    `projects["<path>"].hasTrustDialogAccepted = true` in `.claude.json`
+    (https://code.claude.com/docs/en/errors, "Workspace has not been trusted").
+    Without it, `claude mcp list` does not start a plugin's stdio server in the folder
+    ("Not checked (folder not trusted)"). Every spelling of the path is marked: the
+    temporary folder can sit behind a symlink (macOS `/var` is `/private/var`), and
+    Windows has backslash and forward-slash forms."""
+    config = config_dir / ".claude.json"
+    try:
+        data = json.loads(config.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    projects = data.setdefault("projects", {})
+    for path in (project, project.resolve()):
+        for key in (str(path), path.as_posix()):
+            projects.setdefault(key, {})["hasTrustDialogAccepted"] = True
+    config.write_text(json.dumps(data), encoding="utf-8")
+
+
 def _server_line(mcp_list_stdout: str) -> str:
     return next((line for line in mcp_list_stdout.splitlines() if SERVER_LABEL in line), "")
 
@@ -128,6 +148,7 @@ def run(out_dir, opts) -> bool:
         evidence["marketplace_add"] = _claude(claude, ["plugin", "marketplace", "add", str(ROOT)], cwd=project, env=env)
         evidence["install"] = _claude(claude, ["plugin", "install", PLUGIN_ID, "--scope", "user"], cwd=project, env=env)
         installed = evidence["marketplace_add"]["exit_code"] == 0 and evidence["install"]["exit_code"] == 0
+        _trust_folder(config_dir, project)
 
         # 1. before setup
         before = _claude(claude, ["mcp", "list"], cwd=project, env=env)
