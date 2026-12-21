@@ -41,7 +41,7 @@ class DriveMapTests(unittest.TestCase):
         (self.run / "01_understand").mkdir()
         (self.run / "01_understand" / "grill.report.json").write_text("{}")
         drive_map.write(self.run)
-        text = (self.run / "DRIVE_MAP.md").read_text()
+        text = (self.run / "DRIVE_MAP.md").read_text(encoding="utf-8")
         self.assertIn("- `01_understand/grill.report.json` — Gap-grill report", text)
         self.assertEqual(drive_map.outside_schema(drive_map._walk(self.run)), [])
 
