@@ -83,6 +83,7 @@ DEFAULT_DESCRIPTIONS: dict[str, str] = {
     **ROOT_FILES,
     "01_understand/Problem.md": "The real problem, constraints, assumptions. Frozen at the Understand gate.",
     "01_understand/tests.json": "What finished means. Frozen at the Understand gate.",
+    "01_understand/grill.report.json": "Gap-grill report: what was asked at the end of Understand, the answers, where each landed. Frozen at the Understand gate.",
     "02_decide/Decision.md": "The chosen design and what was cut. Frozen at the Decide gate.",
     "02_decide/mapping.json": "Which component answers which test.",
     "02_decide/principles.json": "Design principles the decision was held to.",
