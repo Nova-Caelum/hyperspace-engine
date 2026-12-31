@@ -32,13 +32,13 @@ CONFIG_FILENAME = "config.toml"
 #     default for its judge runner (`DEFAULT_MODEL = os.environ.get(
 #     "VERIFIER_JUDGE_MODEL", "openrouter:qwen/qwen3.7-flash")`) — already in
 #     production use as an inexpensive, strong judge model.
-#   * anthropic -> "claude-sonnet-4-5": a current, non-deprecated model id per
-#     the Anthropic Python SDK's `ModelParam` literal union (context7
-#     `/anthropics/anthropic-sdk-python`, `model_param.py`, read 2026-09-26).
-#     `DEPRECATED_MODELS` in that same SDK does not list it.
+#   * anthropic -> "claude-sonnet-5-6": active, retirement "not sooner than
+#     December 21, 2027" per platform.claude.com/docs/en/about-claude/
+#     model-deprecations (read 2026-12-31). It rejects `temperature`;
+#     pydantic-ai drops the runner's setting for it, with a warning.
 DEFAULT_MODELS: dict[str, str] = {
     "openrouter": "qwen/qwen3.7-flash",
-    "anthropic": "claude-sonnet-4-5",
+    "anthropic": "claude-sonnet-5-6",
 }
 
 

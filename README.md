@@ -121,6 +121,11 @@ establish them?" — use a judge you choose at setup. You can change it later in
 | `anthropic` | The Anthropic API | `ANTHROPIC_API_KEY` in your environment |
 | `openrouter` | OpenRouter | `OPENROUTER_API_KEY` in your environment |
 
+**If you use the `anthropic` judge, update to 1.0.4 and rebuild each project's environment once** (run
+the `hyperspace-setup` skill). Anthropic retired Claude Sonnet 4.5, the earlier default, on November
+30, 2026. The default is now Claude Sonnet 5.6. If your `.hyperspace/config.toml` names a `model`,
+that choice is kept.
+
 Setup never asks for a key's value; it tells you which environment variable to set. The trade-offs
 between judges are in [`docs/05_design_rationale.md`](docs/05_design_rationale.md).
 
@@ -128,7 +133,7 @@ between judges are in [`docs/05_design_rationale.md`](docs/05_design_rationale.m
 
 ## Platform support
 
-| Platform | v1.0.3 |
+| Platform | v1.0.4 |
 |---|---|
 | macOS | Verified end to end: public-marketplace install through a verifier-closed row read back from the console |
 | Linux | CI: the full test suite, real provisioning, the MCP server, and the real `claude` binary starting it and running the session hook |
